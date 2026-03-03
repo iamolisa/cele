@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmed — Celestial Light{% endblock %}
+{% block body %}
+
+<section class="flex min-h-[80vh] items-center justify-center bg-gradient-hero star-field">
+  <div class="max-w-lg mx-auto px-4 text-center w-full">
+    <div class="rounded-2xl border border-[#c9922a]/20 bg-[#13162b] p-10 shadow-glow">
+      <div class="mx-auto mb-4 w-16 h-16 rounded-full bg-[#2fb37f]/20 flex items-center justify-center">
+        <svg class="w-8 h-8 text-[#2fb37f]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h1 class="mb-3 font-display text-3xl font-bold text-[#e8e2d5]">Booking Confirmed! ✨</h1>
+      <p class="mb-6 font-body text-base leading-relaxed text-[#727ab8]">The stars have aligned for your session. A confirmation email is on its way to your inbox. The universe is preparing something beautiful for you.</p>
+      <div class="text-3xl mb-6 animate-pulse-glow">✦</div>
+      <p class="mb-8 font-body text-sm italic text-[#727ab8]">"Trust the timing of your life. Everything is unfolding exactly as it should."</p>
+      <div class="flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <a href="/" class="rounded-lg border border-[#202440] px-6 py-3 font-body text-sm font-medium text-[#e8e2d5] transition-colors hover:border-[#c9922a] hover:text-[#c9922a]">Return Home</a>
+        <a href="/services" class="rounded-lg bg-gradient-gold px-6 py-3 font-body text-sm font-semibold text-[#0e0f1a] shadow-gold transition-transform hover:scale-105">Explore More Services</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Book a Session — Celestial Light{% endblock %}
+{% block body %}
+
+<section class="bg-gradient-hero star-field pb-12 pt-32">
+  <div class="max-w-6xl mx-auto px-4 text-center">
+    <span class="section-label">Reserve Your Session</span>
+    <h1 class="font-display text-5xl font-bold" style="color:var(--fg)">Book Your Celestial Experience</h1>
+    <p class="mt-4 font-body text-base" style="color:var(--muted)">Fill in the details below and step into your divine transformation.</p>
+  </div>
+</section>
+
+<section class="py-16">
+  <div class="max-w-lg mx-auto px-4">
+    <form id="bookingForm" class="card p-8 space-y-5 animate-fade-in-up">
+      <div>
+        <label class="mb-1.5 block font-body text-sm font-medium" style="color:var(--fg)">Full Name</label>
+        <input type="text" name="name" required placeholder="Your full name" class="input-base" />
+      </div>
+      <div>
+        <label class="mb-1.5 block font-body text-sm font-medium" style="color:var(--fg)">Email</label>
+        <input type="email" name="email" required placeholder="you@example.com" class="input-base" />
+      </div>
+      <div>
+        <label class="mb-1.5 block font-body text-sm font-medium" style="color:var(--fg)">Service</label>
+        <select name="serviceId" required class="input-base">
+          <option value="">Select a service</option>
+          {% for s in services %}
+          <option value="{{ s.id }}" {% if preselected == s.id %}selected{% endif %}>{{ s.title }} — ${{ s.price }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="mb-1.5 block font-body text-sm font-medium" style="color:var(--fg)">Date</label>
+          <input type="date" name="date" required id="dateInput" class="input-base" />
+        </div>
+        <div>
+          <label class="mb-1.5 block font-body text-sm font-medium" style="color:var(--fg)">Time</label>
+          <input type="time" name="time" required class="input-base" />
+        </div>
+      </div>
+      <button type="submit" id="submitBtn" class="btn-gold w-full py-3.5">Confirm Booking ✨</button>
+    </form>
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById('dateInput').min = new Date().toISOString().split('T')[0];
+
+  document.getElementById('bookingForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = 'Confirming...';
+
+    const { ok, data } = await api.post('/api/booking', Object.fromEntries(new FormData(e.target)));
+    if (ok) {
+      window.location.href = '/success';
+    } else {
+      showToast(data.error || 'Booking failed', 'error');
+      btn.disabled = false; btn.textContent = 'Confirm Booking ✨';
+    }
+  });
+</script>
+{% endblock %}

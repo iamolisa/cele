@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Celestial Light{% endblock %}
+{% block nav %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block body %}
+<div class="min-h-screen" style="background:var(--bg)">
+
+  <header style="border-bottom:1px solid var(--border);background:rgba(19,22,43,.5);backdrop-filter:blur(20px);position:sticky;top:0;z-index:40;">
+    <div class="max-w-7xl mx-auto flex h-16 items-center justify-between px-4">
+      <div class="flex items-center gap-2">
+        <span style="color:var(--primary)">✦</span>
+        <span class="font-display text-lg font-bold" style="color:var(--primary)">Admin Dashboard</span>
+      </div>
+      <button id="logoutBtn" class="flex items-center gap-2 font-body text-sm transition-colors"
+              style="background:none;border:1px solid var(--border);border-radius:.5rem;padding:.5rem 1rem;color:var(--muted);cursor:pointer;">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 py-8">
+
+    <!-- Stats -->
+    <div id="statsGrid" class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4"></div>
+
+    <!-- Filters -->
+    <div class="mb-6 flex flex-wrap items-center gap-3">
+      <div class="relative flex-1 md:max-w-xs">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style="color:var(--muted)" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" type="text" placeholder="Search by name or email..." class="input-base" style="padding-left:2.5rem;" />
+      </div>
+      <select id="statusFilter" class="input-base" style="width:auto;">
+        <option value="all">All Status</option>
+        <option value="upcoming">Upcoming</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+      <select id="paymentFilter" class="input-base" style="width:auto;">
+        <option value="all">All Payments</option>
+        <option value="paid">Paid</option>
+        <option value="pending">Pending</option>
+        <option value="failed">Failed</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="overflow-x-auto card">
+      <table class="w-full text-left">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border)">
+            {% for h in ['Booking ID','Client','Service','Date & Time','Payment','Status','Created','Actions'] %}
+            <th class="px-4 py-3 font-body text-xs font-semibold uppercase tracking-wider" style="color:var(--muted)">{{ h }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody id="bookingsBody">
+          <tr><td colspan="8" class="py-12 text-center font-body text-sm" style="color:var(--muted)">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let allBookings = [];
+
+async function loadBookings() {
+  const { ok, data } = await api.get('/api/admin/bookings');
+  if (!ok) { window.location.href = '/admin'; return; }
+  allBookings = data;
+  renderStats();
+  renderTable();
+}
+
+function renderStats() {
+  const total     = allBookings.length;
+  const upcoming  = allBookings.filter(b => b.status === 'upcoming').length;
+  const completed = allBookings.filter(b => b.status === 'completed').length;
+  const revenue   = allBookings.filter(b => b.paymentStatus === 'paid').length * 150;
+  document.getElementById('statsGrid').innerHTML = [
+    { label:'Total Bookings', value:total,       icon:'📅' },
+    { label:'Upcoming',       value:upcoming,    icon:'🗓'  },
+    { label:'Completed',      value:completed,   icon:'✅'  },
+    { label:'Revenue',        value:`$${revenue}`,icon:'✦'  },
+  ].map(s => `
+    <div class="card p-4 animate-fade-in-up">
+      <div class="mb-2 flex items-center gap-2">
+        <span style="color:var(--primary)">${s.icon}</span>
+        <span class="font-body text-xs" style="color:var(--muted)">${s.label}</span>
+      </div>
+      <p class="font-display text-2xl font-bold" style="color:var(--fg)">${s.value}</p>
+    </div>`).join('');
+}
+
+function renderTable() {
+  const search  = document.getElementById('searchInput').value.toLowerCase();
+  const statusF = document.getElementById('statusFilter').value;
+  const payF    = document.getElementById('paymentFilter').value;
+
+  const filtered = allBookings.filter(b =>
+    (b.clientName.toLowerCase().includes(search) || b.email.toLowerCase().includes(search)) &&
+    (statusF === 'all' || b.status === statusF) &&
+    (payF    === 'all' || b.paymentStatus === payF)
+  );
+
+  const tbody = document.getElementById('bookingsBody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="py-12 text-center font-body text-sm" style="color:var(--muted)">No bookings found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(b => `
+    <tr style="border-bottom:1px solid rgba(32,36,64,.5); transition:background .15s;"
+        onmouseover="this.style.background='rgba(19,22,43,.6)'" onmouseout="this.style.background=''">
+      <td class="px-4 py-3 font-body text-sm font-medium" style="color:var(--fg)">${b.id}</td>
+      <td class="px-4 py-3">
+        <div class="font-body text-sm" style="color:var(--fg)">${b.clientName}</div>
+        <div class="font-body text-xs" style="color:var(--muted)">${b.email}</div>
+      </td>
+      <td class="px-4 py-3 font-body text-sm" style="color:var(--fg)">${b.serviceName}</td>
+      <td class="px-4 py-3 font-body text-sm" style="color:var(--fg)">${b.date} at ${b.time}</td>
+      <td class="px-4 py-3"><span class="badge badge-${b.paymentStatus}">${b.paymentStatus}</span></td>
+      <td class="px-4 py-3"><span class="badge badge-${b.status}">${b.status}</span></td>
+      <td class="px-4 py-3 font-body text-xs" style="color:var(--muted)">${new Date(b.createdAt).toLocaleDateString()}</td>
+      <td class="px-4 py-3">
+        <div class="flex items-center gap-2">
+          ${b.status !== 'completed' ? `
+          <button onclick="markComplete('${b.id}')" title="Mark completed"
+                  style="background:none;border:none;cursor:pointer;padding:.375rem;border-radius:.375rem;color:var(--muted);transition:background .15s,color .15s;"
+                  onmouseover="this.style.background='rgba(47,179,127,.15)';this.style.color='#2fb37f'"
+                  onmouseout="this.style.background='';this.style.color='var(--muted)'">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>` : ''}
+          <button onclick="removeBooking('${b.id}')" title="Delete"
+                  style="background:none;border:none;cursor:pointer;padding:.375rem;border-radius:.375rem;color:var(--muted);transition:background .15s,color .15s;"
+                  onmouseover="this.style.background='rgba(231,76,60,.15)';this.style.color='#e74c3c'"
+                  onmouseout="this.style.background='';this.style.color='var(--muted)'">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+async function markComplete(id) {
+  const { ok } = await api.patch(`/api/admin/bookings/${id}/complete`);
+  if (ok) { showToast('Booking marked as completed'); await loadBookings(); }
+}
+
+async function removeBooking(id) {
+  if (!confirm('Delete this booking?')) return;
+  const { ok } = await api.delete(`/api/admin/bookings/${id}`);
+  if (ok) { showToast('Booking deleted'); await loadBookings(); }
+}
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await api.post('/api/admin/logout');
+  window.location.href = '/admin';
+});
+
+['searchInput','statusFilter','paymentFilter'].forEach(id =>
+  document.getElementById(id).addEventListener('input', renderTable)
+);
+
+loadBookings();
+</script>
+{% endblock %}

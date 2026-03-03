@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}About — Celestial Light{% endblock %}
+{% block body %}
+
+<section class="bg-gradient-hero star-field pb-24 pt-32">
+  <div class="max-w-6xl mx-auto px-4 text-center">
+    <span class="mb-3 inline-block font-body text-xs font-semibold uppercase tracking-[.3em] text-[#c9922a]">Our Story</span>
+    <h1 class="font-display text-5xl font-bold text-[#e8e2d5]">About Celestial Light</h1>
+    <p class="mt-4 font-body text-base text-[#727ab8] max-w-2xl mx-auto">We are devoted practitioners of the sacred arts, guiding souls toward their highest truth for over a decade.</p>
+  </div>
+</section>
+
+<section class="py-24">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="max-w-3xl mx-auto space-y-6 font-body text-base leading-relaxed text-[#727ab8]">
+      <p>Celestial Light was born from a deep calling to serve humanity's spiritual awakening. Our founder, guided by celestial visions, established this sacred practice to bridge the gap between the earthly and the divine.</p>
+      <p>We believe that every soul carries a unique cosmic blueprint — a divine map waiting to be decoded. Through our offerings, we help you read the stars, heal your energy, and align with your soul's true purpose.</p>
+      <p>Whether you seek clarity through tarot, wisdom through astrology, or healing through energy work, you'll find a safe, nurturing space where transformation unfolds naturally.</p>
+    </div>
+  </div>
+</section>
+
+<section class="border-y border-[#202440] bg-[#13162b]/30 py-24">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="mb-12 text-center">
+      <span class="mb-3 inline-block font-body text-xs font-semibold uppercase tracking-[.3em] text-[#c9922a]">Our Values</span>
+      <h2 class="font-display text-4xl font-bold text-[#e8e2d5]">What Guides Us</h2>
+    </div>
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      {% for v in [
+        {'icon':'❤','title':'Compassion','desc':'Every session is held in a sacred space of unconditional love and understanding.'},
+        {'icon':'👁','title':'Intuition','desc':'We channel deep cosmic wisdom to bring clarity and insight into your life.'},
+        {'icon':'🧭','title':'Purpose','desc':'Our mission is to help you discover and walk your true spiritual path.'},
+        {'icon':'✨','title':'Transformation','desc':'We guide you through profound shifts that awaken your highest potential.'}
+      ] %}
+      <div class="rounded-2xl border border-[#202440] bg-[#13162b] p-6 text-center">
+        <div class="mx-auto mb-4 text-3xl">{{ v.icon }}</div>
+        <h3 class="mb-2 font-display text-lg font-semibold text-[#e8e2d5]">{{ v.title }}</h3>
+        <p class="font-body text-sm text-[#727ab8]">{{ v.desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
